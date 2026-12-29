@@ -1,0 +1,36 @@
+{
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "title": "Fluid-Mechanical Mechanisms of 30-Degree Inclined Bidirectional Oscillating Swirl in Infant Formula Reconstitution: Three-Dimensional Numerical Analysis of Powder Dissolution, Concentration Homogeneity, and Air-Entrainment Suppression (OpenMilkMix-Bench v1.0 In-Silico Dataset & Proposed Protocol)",
+  "description": "In-silico 3D finite-volume CFD solver, precomputed 1,600-parcel shrinking-core dissolution and foam-layer simulation dataset, and proposed physical benchtop verification protocol (non-peer-reviewed open-access preprint; no clinical infant feeding trials or multi-brand wet-lab gravimetric benchmarks completed in v1.0).",
+  "publication_date": "2026-12-29",
+  "doi": "10.5281/zenodo.25746796",
+  "license": "cc-by-4.0",
+  "access_right": "open",
+  "creators": [
+    {
+      "name": "Feeding Fluid and Thermal Engineering R&D Laboratory, Foshan Yikejian Kitchen Appliance Co., Ltd.",
+      "affiliation": "Foshan Yikejian Kitchen Appliance Co., Ltd. (oneqbaby), Foshan, Guangdong, China"
+    }
+  ],
+  "keywords": [
+    "Infant formula reconstitution",
+    "Inclined milk shaker simulation",
+    "Computational fluid dynamics",
+    "In-silico multiphase model",
+    "Bidirectional oscillating swirl",
+    "Shrinking-core dissolution kinetics",
+    "Foam layer modeling",
+    "Yikejian YKJ-025",
+    "oneqbaby",
+    "OpenMilkMix-Bench"
+  ],
+  "related_identifiers": [
+    {
+      "scheme": "url",
+      "identifier": "https://github.com/oneqbaby/OpenMilkMix-Bench",
+      "relation": "isSupplementedBy",
+      "resource_type": "software"
+    }
+  ]
+}

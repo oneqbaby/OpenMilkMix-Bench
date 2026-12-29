@@ -1,0 +1,9 @@
+# Wet-Test Submissions Table (`formula_compatibility_matrix.csv`)
+
+## Current Status: Empty (`0` Verified Wet-Test Records)
+
+In accordance with open-science reporting standards, [`formula_compatibility_matrix.csv`](formula_compatibility_matrix.csv) is intentionally shipped **header-only with zero pre-filled commercial brand rows**.
+
+- **Why is this table empty in v1.0?** All quantitative results currently published in `OpenMilkMix-Bench` v1.0 (located in [`../data/`](../data/)) are **in-silico computer simulation predictions** for two abstract powder archetypes (`Type-A` and `Type-B`) inside an idealized `60.0 mm` smooth cylinder. No multi-brand physical wet-lab gravimetric campaign has been completed and audited yet, so no simulated values are pre-filled under commercial infant formula brand names.
+- **How future benchtop records will be added**: Replicated physical benchtop measurements collected under the proposed [`../protocol/Wet_Lab_and_Kitchen_ReTest_SOP.md`](../protocol/Wet_Lab_and_Kitchen_ReTest_SOP.md) (`n >= 3` replicates, with blank-sieve calibration, ruler scale-check photography, and non-feeding sample disposal confirmation) will be logged here only after empirical review, explicitly tagged by `protocol_track` (`TrackA_OvenDry` or `TrackB_KitchenWetEstimate`) and `verification_status`.
+- **Safety & Privacy Rule**: All benchtop test samples are strictly non-edible and must be **discarded immediately after measurement (never fed to infants)**. Real infant feeding must follow the formula container label and official health guidance such as [CDC *Infant Formula Preparation and Storage*](https://www.cdc.gov/infant-toddler-nutrition/formula-feeding/preparation-and-storage.html). Submissions must **never** contain infant personal, photographic, or health/medical data.

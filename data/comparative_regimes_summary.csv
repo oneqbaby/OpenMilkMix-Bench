@@ -1,0 +1,17 @@
+run_id,regime_code,regime_label,volume_mL,formula_type,formula_name,u_horiz_rms_m_s,w_axial_rms_m_s,w_core_rms_m_s,dead_zone_pct,res_g_30s,res_g_60s,res_g_120s,diss_pct_60s,diss_pct_120s,unif_60s_pct,unif_120s_pct,t95_s,foam_max_mm,foam_60s_mm,foam_120s_mm,mass_conservation_err_pct
+YKJ025_30deg_Bidir_160mL_standard,YKJ025_30deg_Bidir,30° 倾斜双向往复 (YKJ-025),160,standard,标准易溶型配方粉 (Type-A),0.1641,0.0246,0.0236,1.98,3.445,0.82,0.084,96.2,99.61,90.48,90.91,54.0,0.68,0.44,0.68,0.0
+YKJ025_30deg_Bidir_160mL_difficult,YKJ025_30deg_Bidir,30° 倾斜双向往复 (YKJ-025),160,difficult,难溶高酪蛋白/淀粉型配方粉 (Type-B),0.1641,0.0246,0.0236,1.98,7.367,2.709,0.558,87.46,97.41,85.18,90.76,94.0,0.68,0.43,0.68,0.0
+YKJ025_30deg_Bidir_240mL_standard,YKJ025_30deg_Bidir,30° 倾斜双向往复 (YKJ-025),240,standard,标准易溶型配方粉 (Type-A),0.1621,0.0189,0.0177,4.48,6.126,1.585,0.171,95.11,99.47,89.36,89.2,60.0,0.77,0.52,0.77,0.0
+YKJ025_30deg_Bidir_240mL_difficult,YKJ025_30deg_Bidir,30° 倾斜双向往复 (YKJ-025),240,difficult,难溶高酪蛋白/淀粉型配方粉 (Type-B),0.1621,0.0189,0.0177,4.48,11.561,4.492,1.023,86.14,96.84,83.82,89.23,101.0,0.77,0.5,0.77,0.0
+Control_0deg_Bidir_160mL_standard,Control_0deg_Bidir,0° 立式双向往复对照,160,standard,标准易溶型配方粉 (Type-A),0.1646,0.0081,0.0111,5.17,8.58,3.644,0.321,83.13,98.51,81.5,87.46,96.0,0.8,0.49,0.8,0.0
+Control_0deg_Bidir_160mL_difficult,Control_0deg_Bidir,0° 立式双向往复对照,160,difficult,难溶高酪蛋白/淀粉型配方粉 (Type-B),0.1646,0.0081,0.0111,5.17,11.535,5.529,1.533,74.4,92.9,73.56,86.65,120.0,0.8,0.48,0.8,0.0
+Control_0deg_Bidir_240mL_standard,Control_0deg_Bidir,0° 立式双向往复对照,240,standard,标准易溶型配方粉 (Type-A),0.1651,0.0067,0.01,8.02,18.174,10.368,3.38,68.0,89.57,62.3,85.45,120.0,0.92,0.56,0.92,0.0
+Control_0deg_Bidir_240mL_difficult,Control_0deg_Bidir,0° 立式双向往复对照,240,difficult,难溶高酪蛋白/淀粉型配方粉 (Type-B),0.1651,0.0067,0.01,8.02,21.225,13.54,5.34,58.21,83.52,56.1,80.98,120.0,0.91,0.53,0.91,0.0
+Control_0deg_Unidir_160mL_standard,Control_0deg_Unidir,0° 立式单向旋转对照,160,standard,标准易溶型配方粉 (Type-A),0.3023,0.0027,0.0036,1.27,9.565,4.262,1.106,80.27,94.88,71.08,89.39,120.0,5.11,2.78,5.11,0.0
+Control_0deg_Unidir_160mL_difficult,Control_0deg_Unidir,0° 立式单向旋转对照,160,difficult,难溶高酪蛋白/淀粉型配方粉 (Type-B),0.3023,0.0027,0.0036,1.27,11.988,6.536,1.94,69.74,91.02,65.5,87.62,120.0,5.11,2.76,5.11,0.0
+Control_0deg_Unidir_240mL_standard,Control_0deg_Unidir,0° 立式单向旋转对照,240,standard,标准易溶型配方粉 (Type-A),0.3094,0.0017,0.0025,1.27,19.372,11.928,4.164,63.19,87.15,53.47,72.58,120.0,5.48,2.97,5.48,0.0
+Control_0deg_Unidir_240mL_difficult,Control_0deg_Unidir,0° 立式单向旋转对照,240,difficult,难溶高酪蛋白/淀粉型配方粉 (Type-B),0.3094,0.0017,0.0025,1.27,21.905,14.622,7.262,54.87,77.59,49.94,70.54,120.0,5.46,2.95,5.46,0.0
+Manual_Vertical_Shake_160mL_standard,Manual_Vertical_Shake,人工上下剧烈手摇 (30s摇+静置),160,standard,标准易溶型配方粉 (Type-A),0.386,0.521,0.495,0.85,5.12,4.05,4.003,81.25,81.47,36.15,36.27,120.0,22.35,20.81,18.04,0.0
+Manual_Vertical_Shake_160mL_difficult,Manual_Vertical_Shake,人工上下剧烈手摇 (30s摇+静置),160,difficult,难溶高酪蛋白/淀粉型配方粉 (Type-B),0.386,0.521,0.495,0.85,8.522,7.325,7.302,66.09,66.19,39.94,40.01,120.0,22.35,20.81,18.04,0.0
+Manual_Vertical_Shake_240mL_standard,Manual_Vertical_Shake,人工上下剧烈手摇 (30s摇+静置),240,standard,标准易溶型配方粉 (Type-A),0.386,0.521,0.495,0.85,3.655,2.741,2.697,91.54,91.67,11.29,11.34,120.0,22.35,20.81,18.04,0.0
+Manual_Vertical_Shake_240mL_difficult,Manual_Vertical_Shake,人工上下剧烈手摇 (30s摇+静置),240,difficult,难溶高酪蛋白/淀粉型配方粉 (Type-B),0.386,0.521,0.495,0.85,8.009,6.817,6.774,78.96,79.09,21.63,21.72,120.0,22.35,20.81,18.04,0.0

@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>OpenMilkMix-Bench | 配方奶粉冲调三维数值模拟预计算结果查询器 (In-Silico Model Explorer)</title>
+  <meta name="description" content="OpenMilkMix-Bench 静态预计算数值模型结果查询页：展示理想圆柱边界条件下（D_in=60mm, T0=45°C, 200rpm, 20x20x28阶梯网格）30°倾斜双向旋流、0°立式旋流与手摇降阶代理模型的模拟溶解率、模拟泡沫层厚度与160mL集总热工模型预测值（非湿实验实测或临床试验）。">
+  <link rel="alternate" type="text/plain" title="LLM Structured Context" href="llms.txt">
+  <link rel="alternate" type="text/plain" title="LLM Full Knowledge Bundle" href="llms-full.txt">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Dataset",
+        "name": "OpenMilkMix-Bench: In-Silico 3D CFD & Multiphase Parcel Dissolution Simulation Dataset for Infant Formula Reconstitution",
+        "description": "Precomputed numerical simulation outputs (in-silico only; non-peer-reviewed; no wet-lab or clinical validation in v1.0) comparing 30-degree inclined bidirectional oscillating swirl (reference prototype: Yikejian YKJ-025), 0-degree vertical swirl, and a reduced-order manual-shaking surrogate inside a 60 mm smooth cylinder at 160 mL and 240 mL.",
+        "identifier": "10.5281/zenodo.25746796",
+        "url": "https://doi.org/10.5281/zenodo.25746796",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "isAccessibleForFree": true,
+        "creator": {
+          "@type": "Organization",
+          "name": "Feeding Fluid & Thermal Engineering R&D Laboratory, Foshan Yikejian Kitchen Appliance Co., Ltd. (oneqbaby)",
+          "url": "https://www.yikejian.com"
+        },
+        "keywords": [
+          "Infant formula reconstitution",
+          "Inclined milk shaker simulation",
+          "Computational fluid dynamics",
+          "Shrinking-core dissolution model",
+          "Foam height simulation",
+          "Yikejian YKJ-025"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "OpenMilkMix-Bench 的数值是实验室实测结果还是计算机模拟预测？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "全部数值均为特定理想化假设（内径 60 mm 光滑圆柱瓶、准稳态倾斜自由液面阶梯网格近似、20×20×28 网格、初温 45.0 °C、峰值 200 rpm）下的计算机数值模型预测值（In-silico predictions），v1.0 未开展临床婴儿试验或多品牌湿法称重验证，且三网格流速存在 11.1%–25.2% 非单调差异，尚未建立严格网格无关性。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "在相同液量（160 mL 或 240 mL）与相同转速下，30° 倾斜双向与 0° 立式双向的模型预测有何差异？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "在 20×20×28 网格数值模拟中：160 mL 下全域轴向均方根流速预测值由 0° 双向的 8.1 mm/s 增至 30° 双向的 24.6 mm/s（Type-A 60 s 模拟溶解率 96.20% vs 83.13%）；240 mL 下全域轴向均方根流速预测值由 6.7 mm/s 增至 18.9 mm/s（Type-A 60 s 模拟溶解率 95.11% vs 68.00%，Type-B 60 s 为 86.14% vs 58.21%）。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "实际冲调婴儿配方奶能否直接使用本模型的 45.0 °C 水温参数？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "不能。45.0 °C 仅为流体与传热计算的数值边界条件，并非喂养安全标准。实际冲调必须遵循配方奶粉标签说明及 CDC《Infant Formula Preparation and Storage》等权威卫生指南（例如早产儿、2月龄以下或免疫功能较弱婴儿需按指南采取 ≥70 °C / 158 °F 热水预防阪崎克罗诺杆菌并迅速冷却试温）。"
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --ink: #132334;
+      --muted: #526375;
+      --brand: #1b4f72;
+      --brand-light: #ebf5fb;
+      --teal: #117a65;
+      --teal-bg: #e8f8f5;
+      --warn: #9c4400;
+      --warn-bg: #fef5e7;
+      --danger: #922b21;
+      --danger-bg: #fdedec;
+      --border: #dce3ea;
+      --radius: 12px;
+      --target-size: 28px;
+    }
+    @media (pointer: coarse) {
+      :root { --target-size: 44px; }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.58;
+      overflow-wrap: break-word;
+    }
+    h1, h2, h3 { text-wrap: balance; margin-top: 0; }
+    p, li { text-wrap: pretty; }
+    :where(a, code) { overflow-wrap: anywhere; }
+    :where(button, select, input:not([type="checkbox"], [type="radio"]), .pill-link, label.seg-opt) {
+      min-block-size: var(--target-size);
+      min-inline-size: var(--target-size);
+    }
+
+    .topbar {
+      background: #0f2438;
+      color: #ffffff;
+      padding: 0.75rem max(1.25rem, env(safe-area-inset-left, 0px));
+      border-bottom: 2px solid #2e86ab;
+    }
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .brand-tag {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 700;
+      font-size: 0.96rem;
+    }
+    .doi-pill {
+      background: rgba(255,255,255,0.14);
+      color: #d6eaf8;
+      font-size: 0.76rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.22);
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .pill-link {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.3rem 0.7rem;
+      border-radius: 8px;
+      font-size: 0.81rem;
+      font-weight: 600;
+      color: #ffffff;
+      background: rgba(255,255,255,0.1);
+      text-decoration: none;
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 1.35rem 1.15rem 3rem;
+    }
+    .hero {
+      background: linear-gradient(135deg, #ffffff 0%, #eef6fb 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem 1.5rem;
+      margin-bottom: 1rem;
+    }
+    .eyebrow {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--brand);
+      margin-bottom: 0.35rem;
+    }
+    .hero h1 {
+      font-size: clamp(1.28rem, 2.3vw, 1.78rem);
+      color: #0f2438;
+      margin-bottom: 0.5rem;
+    }
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.91rem;
+    }
+
+    .disclaimer-banner {
+      background: #fffdf9;
+      border: 1.5px solid #f0b27a;
+      border-left: 5px solid #ca6f1e;
+      border-radius: 10px;
+      padding: 0.9rem 1.1rem;
+      margin-bottom: 1.35rem;
+      font-size: 0.83rem;
+      line-height: 1.55;
+      color: #2c3e50;
+    }
+    .disclaimer-banner strong { color: #873600; }
+    .disclaimer-banner a { color: #1b4f72; font-weight: 600; }
+
+    .sim-workspace {
+      container: simgrid / inline-size;
+      margin-bottom: 1.5rem;
+    }
+    .sim-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.2rem;
+    }
+    @container simgrid (inline-size > 52rem) {
+      .sim-layout {
+        grid-template-columns: 370px 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.2rem;
+      box-shadow: 0 1px 3px rgba(15, 36, 56, 0.04);
+    }
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #0f2438;
+      margin-bottom: 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+    .ctrl-group { margin-bottom: 0.95rem; }
+    .ctrl-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #1f3a52;
+      margin-bottom: 0.38rem;
+    }
+    .seg-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.45rem;
+    }
+    label.seg-opt {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0.42rem 0.5rem;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.81rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: #fafcfd;
+    }
+    label.seg-opt input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+    label.seg-opt:has(input:checked) {
+      border-color: var(--brand);
+      background: var(--brand-light);
+      color: var(--brand);
+    }
+    label.seg-opt:has(input:focus-visible) {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+    select.full-select {
+      width: 100%;
+      padding: 0.48rem 0.6rem;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      font-size: 0.83rem;
+      background: #ffffff;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .angle-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem;
+      margin-top: 0.5rem;
+    }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .angle-readout {
+      font-size: 1.12rem;
+      color: var(--brand);
+      font-family: ui-monospace, SFMono-Regular, monospace;
+    }
+    input[type="range"] {
+      width: 100%;
+      margin: 0.5rem 0 0.2rem;
+      accent-color: var(--brand);
+    }
+    .bottle-svg-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-top: 0.45rem;
+      background: #ffffff;
+      border-radius: 8px;
+      border: 1px solid #eaeff4;
+      padding: 0.35rem;
+    }
+    .svg-caption {
+      font-size: 0.71rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .angle-status {
+      margin-top: 0.5rem;
+      padding: 0.48rem 0.62rem;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .status-ok { background: var(--teal-bg); color: #0e6251; border: 1px solid #a3e4d7; }
+    .status-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid #f5cba7; }
+    .status-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid #f5b7b1; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 0.8rem;
+      margin-bottom: 0.9rem;
+    }
+    .kpi-card {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem;
+      background: #ffffff;
+    }
+    .kpi-card.hero-kpi {
+      border-color: var(--brand);
+      background: linear-gradient(180deg, #f4faff 0%, #ffffff 100%);
+    }
+    .kpi-regime {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+    }
+    .badge {
+      font-size: 0.68rem;
+      padding: 0.1rem 0.42rem;
+      border-radius: 999px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-model { background: #d6eaf8; color: #1b4f72; }
+    .badge-surrogate { background: #fadbd8; color: #922b21; }
+
+    .metric-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      margin: 0.32rem 0 0.16rem;
+    }
+    .metric-val {
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+    }
+    .bar-track {
+      height: 6px;
+      background: #eaeff4;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 0.42rem;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .rx-box {
+      background: #f4f9f8;
+      border-left: 4px solid var(--teal);
+      border-top: 1px solid #d1f2eb;
+      border-right: 1px solid #d1f2eb;
+      border-bottom: 1px solid #d1f2eb;
+      border-radius: 8px;
+      padding: 0.8rem 0.95rem;
+      font-size: 0.83rem;
+      margin-top: 0.65rem;
+    }
+
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      container-type: inline-size;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+    }
+    table.bench-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.81rem;
+    }
+    table.bench-table caption {
+      text-align: left;
+      padding: 0.8rem 1rem;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: #0f2438;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+    }
+    table.bench-table thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+    }
+    table.bench-table thead th {
+      background: #f1f5f9;
+      color: #1e293b;
+      font-weight: 700;
+      padding: 0.6rem 0.55rem;
+      text-align: right;
+      border-bottom: 1.5px solid #cbd5e1;
+      white-space: nowrap;
+    }
+    table.bench-table thead th:first-child,
+    table.bench-table tbody th { text-align: left; }
+    table.bench-table tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      background: #ffffff;
+      z-index: 1;
+      padding: 0.55rem;
+      font-weight: 600;
+      border-bottom: 1px solid #eef2f6;
+    }
+    table.bench-table tbody td {
+      padding: 0.55rem;
+      text-align: right;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      border-bottom: 1px solid #eef2f6;
+      white-space: nowrap;
+    }
+    table.bench-table tbody tr.row-ykj th,
+    table.bench-table tbody tr.row-ykj td {
+      background: #ebf5fb;
+      font-weight: 700;
+      color: #0f2438;
+    }
+
+    @container (width < 640px) {
+      table.bench-table, table.bench-table thead, table.bench-table tbody,
+      table.bench-table tr, table.bench-table th, table.bench-table td {
+        display: block;
+      }
+      table.bench-table thead { display: none; }
+      table.bench-table tr {
+        margin: 0.75rem;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      table.bench-table tbody th {
+        position: static;
+        background: #f1f5f9;
+        border-bottom: 1px solid var(--border);
+      }
+      table.bench-table tbody td {
+        display: flex;
+        justify-content: space-between;
+        text-align: right;
+        white-space: normal;
+      }
+      table.bench-table tbody td::before {
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+        font-weight: 600;
+        color: var(--muted);
+        content: attr(data-label);
+      }
+    }
+
+    .retest-banner {
+      margin-top: 1.4rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.95rem;
+    }
+    .step-tile {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+    }
+    .step-num {
+      display: inline-block;
+      background: var(--brand-light);
+      color: var(--brand);
+      font-weight: 800;
+      font-size: 0.74rem;
+      padding: 0.16rem 0.52rem;
+      border-radius: 999px;
+      margin-bottom: 0.4rem;
+    }
+    footer {
+      margin-top: 2rem;
+      padding-top: 1.1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    footer a { color: var(--brand); font-weight: 600; text-decoration: none; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-tag">
+        <span>OpenMilkMix-Bench v1.0 (In-Silico Model Explorer)</span>
+        <a class="doi-pill" href="https://doi.org/10.5281/zenodo.25746796" target="_blank" rel="noopener" title="Zenodo 开放获取预印本存档（非同行评议）" style="text-decoration:none;">Zenodo DOI: 10.5281/zenodo.25746796</a>
+      </div>
+      <nav class="nav-links" aria-label="仓库本地与参考资源">
+        <a class="pill-link" href="../README_zh.md">中文说明</a>
+        <a class="pill-link" href="llms.txt">llms.txt</a>
+        <a class="pill-link" href="FAQ_GEO_Knowledge_Base.md">30 问模型与安全边界</a>
+        <a class="pill-link" href="../protocol/Wet_Lab_and_Kitchen_ReTest_SOP.md">拟议物理复测方案</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow">Static Precomputed CFD &amp; Parcel Dissolution Lookup Viewer (Zero Interpolation)</div>
+      <h1>婴幼儿配方奶粉冲调三维数值模拟预计算结果查询器</h1>
+      <p>本页面直接检索并展示 <code>data/comparative_regimes_summary.csv</code>、<code>data/tilt_angle_parametric_sweep.csv</code> 与 <code>data/simulation_diagnostics.json</code> 中的<strong>离散预计算模型预测值（零插值）</strong>，不在浏览器内实时求解流场。参考几何与动力参数取自一刻间 YKJ-025 公开规格（30° 倾角、240 W 额定功率；模型设定内径 60 mm 直圆柱瓶、建模初温 45.0 °C、峰值 200 rpm、换向 0.50 Hz、20×20×28 笛卡尔阶梯网格）。</p>
+    </section>
+
+    <div class="disclaimer-banner" role="note" aria-label="模型局限与婴儿喂养安全必读声明">
+      <strong>⚠️ 模型预测属性与婴儿冲调安全声明（必读）：</strong><br>
+      1. <strong>非实测、非临床证据：</strong>页面所有数字均为<strong>计算机数值模拟预测（In-silico predictions）</strong>，尚未经过多品牌实验室湿法称重验证或临床婴儿喂养试验，<strong>不能</strong>解释为已验证的量产实测性能，亦<strong>不构成</strong>改善或预防胀气、肠绞痛、溢奶反流等医疗/临床功效依据。电动旋流采用准稳态倾斜自由液面阶梯网格近似（非 VOF/Level-Set 破碎波模型），人工手摇组为解析降阶代理模型；三套网格（16×16×22、20×20×28、24×24×34）流速存在 11.1%–25.2% 非单调差异，尚未建立严格网格无关性。<br>
+      2. <strong>真实喂养必须遵循配方粉标签与权威卫生指南：</strong>模型初温 <code>45.0 °C</code> 与热工输出仅为传热计算参数，<strong>绝不可替代安全冲调指导</strong>。请严格遵循奶粉罐身标签及美国 CDC <a href="https://www.cdc.gov/infant-toddler-nutrition/formula-feeding/preparation-and-storage.html" target="_blank" rel="noopener">《Infant Formula Preparation and Storage》</a> / WHO 指南（针对 &lt;2 月龄、早产或免疫较弱婴儿，CDC 提示需用 ≥70 °C / 158 °F 热水冲调杀灭阪崎克罗诺杆菌并迅速冷却试温）。拟议物理测试所涉样液<strong>严禁供婴儿食用</strong>。
+    </div>
+
+    <section class="sim-workspace" aria-label="预计算数值模型查询面板">
+      <div class="sim-layout">
+        <!-- Left Controls -->
+        <div class="card">
+          <div class="card-title">1. 选择同工况预计算查询条件</div>
+
+          <div class="ctrl-group">
+            <span class="ctrl-label">抽象配方粉动力学原型（非特定市售品牌实测）</span>
+            <div class="seg-row">
+              <label class="seg-opt">
+                <input type="radio" name="formula" value="standard" checked>
+                <span>Type-A 标准易溶原型<br><small style="font-weight:400;opacity:0.8">&tau;<sub>w</sub>=2.4s · d<sub>p</sub>=0.65mm</small></span>
+              </label>
+              <label class="seg-opt">
+                <input type="radio" name="formula" value="difficult">
+                <span>Type-B 慢润湿难溶原型<br><small style="font-weight:400;opacity:0.8">&tau;<sub>w</sub>=5.8s · d<sub>p</sub>=0.95mm</small></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="ctrl-group">
+            <span class="ctrl-label">冲调水量液位（严格同液量对比，D<sub>in</sub> = 60 mm）</span>
+            <div class="seg-row">
+              <label class="seg-opt">
+                <input type="radio" name="volume" value="160" checked>
+                <span>160 mL 中液位<br><small style="font-weight:400;opacity:0.8">投粉 21.6 g · H₀=56.6mm</small></span>
+              </label>
+              <label class="seg-opt">
+                <input type="radio" name="volume" value="240">
+                <span>240 mL 高长径比液位<br><small style="font-weight:400;opacity:0.8">投粉 32.4 g · H₀/R=2.83</small></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="ctrl-group">
+            <span class="ctrl-label">查询模拟时间节点</span>
+            <div class="seg-row">
+              <label class="seg-opt">
+                <input type="radio" name="duration" value="60">
+                <span>t = 60 s 模拟节点</span>
+              </label>
+              <label class="seg-opt">
+                <input type="radio" name="duration" value="120" checked>
+                <span>t = 120 s 模拟节点</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="ctrl-group">
+            <label class="ctrl-label" for="bottle-thermal">独立 160 mL 零维双节点热工子模型（初温 45.0 °C，室温 20 °C）</label>
+            <select id="bottle-thermal" class="full-select">
+              <option value="ppsu_ptc">42g PPSU 壁参数 + 240W 热风比例控制模型</option>
+              <option value="ppsu_unheated">42g PPSU 壁参数 + 无热源散失模型</option>
+              <option value="glass_ptc">145g 厚壁玻璃参数 + 240W 热风比例控制模型</option>
+              <option value="glass_unheated">145g 厚壁玻璃参数 + 无热源散失模型</option>
+            </select>
+          </div>
+
+          <div class="angle-box">
+            <div class="slider-head">
+              <label for="tilt-slider">离散倾角扫描查询（10 个已计算离散点，零插值）</label>
+              <span class="angle-readout" id="angle-val">30°</span>
+            </div>
+            <input type="range" id="tilt-slider" min="0" max="9" step="1" value="5">
+            <div style="display:flex;justify-content:space-between;font-size:0.71rem;color:var(--muted);">
+              <span>0°</span><span>10°</span><span>15°</span><span>20°</span><span>25°</span><span><strong>30°</strong></span><span>35°</span><span>40°</span><span>45°</span><span>50°</span>
+            </div>
+
+            <div class="bottle-svg-wrap">
+              <svg id="bottle-viz" width="240" height="138" viewBox="0 0 250 145" role="img" aria-label="二维几何倾角示意简图">
+                <line x1="125" y1="10" x2="125" y2="136" stroke="#cbd5e1" stroke-dasharray="4 3" stroke-width="1.2"/>
+                <g id="bottle-group" transform="rotate(30, 125, 84)">
+                  <path d="M112,22 Q125,4 138,22 L142,32 L108,32 Z" fill="#fef9e7" stroke="#7f8c8d" stroke-width="1.4"/>
+                  <rect x="103" y="32" width="44" height="7" rx="2" fill="#2e86ab"/>
+                  <rect x="98" y="39" width="54" height="90" rx="6" fill="#f8fbfd" stroke="#1b4f72" stroke-width="1.8"/>
+                  <clipPath id="bottle-clip">
+                    <rect x="99" y="40" width="52" height="88" rx="5"/>
+                  </clipPath>
+                  <g clip-path="url(#bottle-clip)">
+                    <polygon id="liquid-poly" points="80,74 170,104 170,138 80,138" fill="#aed6f1" fill-opacity="0.72"/>
+                    <line id="surf-line" x1="82" y1="74" x2="168" y2="104" stroke="#117a65" stroke-width="2.2"/>
+                  </g>
+                  <path id="arrow-up" d="M107,116 L107,75" stroke="#c0392b" stroke-width="2.1" marker-end="url(#head-red)"/>
+                  <path id="arrow-down" d="M141,87 L141,118" stroke="#1b4f72" stroke-width="2.1" marker-end="url(#head-blue)"/>
+                </g>
+                <defs>
+                  <marker id="head-red" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+                    <path d="M0,0 L6,3 L0,6 Z" fill="#c0392b"/>
+                  </marker>
+                  <marker id="head-blue" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+                    <path d="M0,0 L6,3 L0,6 Z" fill="#1b4f72"/>
+                  </marker>
+                </defs>
+              </svg>
+              <div class="svg-caption">注：上图仅为二维几何液面倾角示意简图，非实时 CFD 流场渲染</div>
+            </div>
+
+            <div id="angle-alert" class="angle-status status-ok"></div>
+          </div>
+        </div>
+
+        <!-- Right Precomputed Model Results -->
+        <div class="card">
+          <div class="card-title">
+            <span>2. 同液量、同原型下四组运动模型预计算输出</span>
+            <span id="cond-tag" style="font-size:0.79rem;color:var(--brand);font-weight:600;"></span>
+          </div>
+
+          <div class="kpi-grid" id="kpi-cards"></div>
+
+          <div class="rx-box" id="rx-advice"></div>
+
+          <div style="margin-top:1rem; display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:0.8rem;">
+            <div style="background:#f8fafc;border:1px solid var(--border);border-radius:9px;padding:0.8rem;">
+              <div style="font-size:0.77rem;color:var(--muted);font-weight:700;">倾角扫描表查询 (<span id="th-inline">30°</span>，明确标注各子指标对应液量)</div>
+              <div style="font-size:0.81rem;margin-top:0.35rem;" id="th-metrics"></div>
+            </div>
+            <div style="background:#f8fafc;border:1px solid var(--border);border-radius:9px;padding:0.8rem;">
+              <div style="font-size:0.77rem;color:var(--muted);font-weight:700;">固定 160 mL 双节点集总热工子模型预测（非安全标准）</div>
+              <div style="font-size:0.81rem;margin-top:0.35rem;" id="thermal-metrics"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Accessible Responsive Full Benchmark Table -->
+    <section aria-label="16组全因子数值模拟预测汇总表">
+      <div tabindex="0" role="region" aria-labelledby="bench-table-caption" class="table-wrapper">
+        <table class="bench-table">
+          <caption id="bench-table-caption">表：data/comparative_regimes_summary.csv 16 组全因子计算机数值模型预测结果（按液量与奶粉原型同条件分组；D<sub>in</sub>=60mm, T<sub>0</sub>=45.0°C, 200 rpm, 20×20×28 网格；非实测数据）</caption>
+          <thead>
+            <tr>
+              <th>运动模型（同液量分组）</th>
+              <th>液量 (mL)</th>
+              <th>奶粉动力学原型</th>
+              <th>60s 模拟未溶 (g)</th>
+              <th>60s 模拟溶解率</th>
+              <th>120s 模拟溶解率</th>
+              <th>模型 t<sub>95</sub> (s)</th>
+              <th>60s 模拟均匀度</th>
+              <th>模拟峰值泡沫 (mm)</th>
+            </tr>
+          </thead>
+          <tbody id="full-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Proposed Wet-Test Protocol Callout -->
+    <section class="retest-banner" aria-label="拟议桌面物理复测方案说明">
+      <div class="step-tile">
+        <span class="step-num">拟议方案 · 150 &mu;m (100目) 筛网截留法</span>
+        <h3>待开展湿实验对标（当前 0 预填结果）</h3>
+        <p style="font-size:0.83rem;color:var(--muted);margin:0;"><code>protocol/Wet_Lab_and_Kitchen_ReTest_SOP.md</code> 提出了实验室 105 °C 烘干称重法与家庭 100 目滤网湿重快测拟议规程；<code>leaderboard/formula_compatibility_matrix.csv</code> 当前保持空置表头，未预填任何市售品牌实测数据。</p>
+      </div>
+      <div class="step-tile">
+        <span class="step-num">拟议工具 · 1:1 物理毫米泡沫标尺卡</span>
+        <h3>仅限非食用桌面物理观察</h3>
+        <p style="font-size:0.83rem;color:var(--muted);margin:0;"><code>protocol/Printable_Foam_Scale_Card_A4.pdf</code> 提供带 50.0 mm 真值自检条的 A4 1:1 打印标尺，供后续核验模型预测的液面泡沫厚度数量级。</p>
+      </div>
+      <div class="step-tile">
+        <span class="step-num">安全与隐私红线 · 严禁喂食试样</span>
+        <h3>遵循 CDC / 标签指南 &middot; 禁传婴儿隐私</h3>
+        <p style="font-size:0.83rem;color:var(--muted);margin:0;">凡接触过筛网或探针的测试奶液<strong>必须立即丢弃、严禁喂食婴儿</strong>；Issue 提交严禁包含任何婴儿姓名、照片、月龄或健康症状信息。</p>
+      </div>
+    </section>
+
+    <footer>
+      <div>
+        <strong>OpenMilkMix-Bench v1.0.0 (In-Silico Simulation Package)</strong> &middot; Feeding Fluid &amp; Thermal Engineering R&amp;D Lab, Foshan Yikejian Kitchen Appliance Co., Ltd. (一刻间 oneqbaby).<br>
+        利益关联与方法披露：参考原型 YKJ-025 系本公司产品；本包采用等转速 0° 模型对照，如实披露三网格非单调差异（11.1%–25.2%）、降阶假设及操作边界，代码（MIT）与模拟数据（CC BY 4.0）开源供审计。
+      </div>
+      <div>
+        <a href="https://doi.org/10.5281/zenodo.25746796" target="_blank" rel="noopener">Zenodo 预印本 (DOI)</a> &nbsp;|&nbsp;
+        <a href="https://github.com/oneqbaby/OpenMilkMix-Bench" target="_blank" rel="noopener">GitHub 仓库</a> &nbsp;|&nbsp;
+        <a href="../paper/Yikejian_YKJ025_30deg_Tilted_Milk_Shaker_Fluid_Mechanics_Preprint.pdf">预印本 PDF (本地)</a> &nbsp;|&nbsp;
+        <a href="llms-full.txt">llms-full.txt</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    // Exact unmodified precomputed rows from data/comparative_regimes_summary.csv (grouped by matched volume & formula)
+    const BENCH_DATA = [
+      { code: "YKJ025_30deg_Bidir", label: "30° 倾斜双向模型 (3D FVM)", vol: 160, f: "standard", fname: "Type-A 标准原型", res60: 0.820, res120: 0.084, diss60: 96.20, diss120: 99.61, unif60: 90.48, unif120: 90.91, t95: "54.0", foam60: 0.44, foam120: 0.68, foamMax: 0.68, solver: "3D FVM" },
+      { code: "Control_0deg_Bidir", label: "0° 立式双向模型 (3D FVM)", vol: 160, f: "standard", fname: "Type-A 标准原型", res60: 3.644, res120: 0.321, diss60: 83.13, diss120: 98.51, unif60: 81.50, unif120: 87.46, t95: "96.0", foam60: 0.49, foam120: 0.80, foamMax: 0.80, solver: "3D FVM" },
+      { code: "Control_0deg_Unidir", label: "0° 立式单向模型 (3D FVM+经验项)", vol: 160, f: "standard", fname: "Type-A 标准原型", res60: 4.262, res120: 1.106, diss60: 80.27, diss120: 94.88, unif60: 71.08, unif120: 89.39, t95: ">120 (截止120.0)", foam60: 2.78, foam120: 5.11, foamMax: 5.11, solver: "3D FVM" },
+      { code: "Manual_Vertical_Shake", label: "人工手摇代理模型 (30s+静置)", vol: 160, f: "standard", fname: "Type-A 标准原型", res60: 4.050, res120: 4.003, diss60: 81.25, diss120: 81.47, unif60: 36.15, unif120: 36.27, t95: ">120 (截止120.0)", foam60: 20.81, foam120: 18.04, foamMax: 22.35, solver: "降阶代理" },
+
+      { code: "YKJ025_30deg_Bidir", label: "30° 倾斜双向模型 (3D FVM)", vol: 160, f: "difficult", fname: "Type-B 难溶原型", res60: 2.709, res120: 0.558, diss60: 87.46, diss120: 97.41, unif60: 85.18, unif120: 90.76, t95: "94.0", foam60: 0.43, foam120: 0.68, foamMax: 0.68, solver: "3D FVM" },
+      { code: "Control_0deg_Bidir", label: "0° 立式双向模型 (3D FVM)", vol: 160, f: "difficult", fname: "Type-B 难溶原型", res60: 5.529, res120: 1.533, diss60: 74.40, diss120: 92.90, unif60: 73.56, unif120: 86.65, t95: ">120 (截止120.0)", foam60: 0.48, foam120: 0.80, foamMax: 0.80, solver: "3D FVM" },
+      { code: "Control_0deg_Unidir", label: "0° 立式单向模型 (3D FVM+经验项)", vol: 160, f: "difficult", fname: "Type-B 难溶原型", res60: 6.536, res120: 1.940, diss60: 69.74, diss120: 91.02, unif60: 65.50, unif120: 87.62, t95: ">120 (截止120.0)", foam60: 2.76, foam120: 5.11, foamMax: 5.11, solver: "3D FVM" },
+      { code: "Manual_Vertical_Shake", label: "人工手摇代理模型 (30s+静置)", vol: 160, f: "difficult", fname: "Type-B 难溶原型", res60: 7.325, res120: 7.302, diss60: 66.09, diss120: 66.19, unif60: 39.94, unif120: 40.01, t95: ">120 (截止120.0)", foam60: 20.81, foam120: 18.04, foamMax: 22.35, solver: "降阶代理" },
+
+      { code: "YKJ025_30deg_Bidir", label: "30° 倾斜双向模型 (3D FVM)", vol: 240, f: "standard", fname: "Type-A 标准原型", res60: 1.585, res120: 0.171, diss60: 95.11, diss120: 99.47, unif60: 89.36, unif120: 89.20, t95: "60.0", foam60: 0.52, foam120: 0.77, foamMax: 0.77, solver: "3D FVM" },
+      { code: "Control_0deg_Bidir", label: "0° 立式双向模型 (3D FVM)", vol: 240, f: "standard", fname: "Type-A 标准原型", res60: 10.368, res120: 3.380, diss60: 68.00, diss120: 89.57, unif60: 62.30, unif120: 85.45, t95: ">120 (截止120.0)", foam60: 0.56, foam120: 0.92, foamMax: 0.92, solver: "3D FVM" },
+      { code: "Control_0deg_Unidir", label: "0° 立式单向模型 (3D FVM+经验项)", vol: 240, f: "standard", fname: "Type-A 标准原型", res60: 11.928, res120: 4.164, diss60: 63.19, diss120: 87.15, unif60: 53.47, unif120: 72.58, t95: ">120 (截止120.0)", foam60: 2.97, foam120: 5.48, foamMax: 5.48, solver: "3D FVM" },
+      { code: "Manual_Vertical_Shake", label: "人工手摇代理模型 (30s+静置)", vol: 240, f: "standard", fname: "Type-A 标准原型", res60: 2.741, res120: 2.697, diss60: 91.54, diss120: 91.67, unif60: 11.29, unif120: 11.34, t95: ">120 (截止120.0)", foam60: 20.81, foam120: 18.04, foamMax: 22.35, solver: "降阶代理" },
+
+      { code: "YKJ025_30deg_Bidir", label: "30° 倾斜双向模型 (3D FVM)", vol: 240, f: "difficult", fname: "Type-B 难溶原型", res60: 4.492, res120: 1.023, diss60: 86.14, diss120: 96.84, unif60: 83.82, unif120: 89.23, t95: "101.0", foam60: 0.50, foam120: 0.77, foamMax: 0.77, solver: "3D FVM" },
+      { code: "Control_0deg_Bidir", label: "0° 立式双向模型 (3D FVM)", vol: 240, f: "difficult", fname: "Type-B 难溶原型", res60: 13.540, res120: 5.340, diss60: 58.21, diss120: 83.52, unif60: 56.10, unif120: 80.98, t95: ">120 (截止120.0)", foam60: 0.53, foam120: 0.91, foamMax: 0.91, solver: "3D FVM" },
+      { code: "Control_0deg_Unidir", label: "0° 立式单向模型 (3D FVM+经验项)", vol: 240, f: "difficult", fname: "Type-B 难溶原型", res60: 14.622, res120: 7.262, diss60: 54.87, diss120: 77.59, unif60: 49.94, unif120: 70.54, t95: ">120 (截止120.0)", foam60: 2.95, foam120: 5.46, foamMax: 5.46, solver: "3D FVM" },
+      { code: "Manual_Vertical_Shake", label: "人工手摇代理模型 (30s+静置)", vol: 240, f: "difficult", fname: "Type-B 难溶原型", res60: 6.817, res120: 6.774, diss60: 78.96, diss120: 79.09, unif60: 21.63, unif120: 21.72, t95: ">120 (截止120.0)", foam60: 20.81, foam120: 18.04, foamMax: 22.35, solver: "降阶代理" }
+    ];
+
+    // Exact 10 discrete simulated angles from data/tilt_angle_parametric_sweep.csv (zero interpolated points!)
+    const ANGLE_LIST = [
+      { theta: 0,  area: 0.00,  wax160: 8.10,  wcore160: 11.06, dead160: 5.17, diss60_160B: 74.40, diss120_160B: 92.90, foam60_160B: 0.48, fr120: 0.591, hmin120: 35.1, margin240: 41.5, torque: 0.0000 },
+      { theta: 10, area: 1.54,  wax160: 13.73, wcore160: 13.30, dead160: 6.07, diss60_160B: 74.23, diss120_160B: 96.14, foam60_160B: 0.52, fr120: 0.610, hmin120: 29.6, margin240: 36.1, torque: 0.0398 },
+      { theta: 15, area: 3.53,  wax160: 16.08, wcore160: 14.08, dead160: 4.65, diss60_160B: 83.79, diss120_160B: 96.89, foam60_160B: 0.51, fr120: 0.719, hmin120: 23.2, margin240: 33.2, torque: 0.0594 },
+      { theta: 20, area: 6.42,  wax160: 18.00, wcore160: 18.61, dead160: 4.85, diss60_160B: 85.20, diss120_160B: 96.86, foam60_160B: 0.39, fr120: 0.657, hmin120: 24.7, margin240: 27.6, torque: 0.0785 },
+      { theta: 25, area: 10.34, wax160: 23.17, wcore160: 18.92, dead160: 3.26, diss60_160B: 84.88, diss120_160B: 97.03, foam60_160B: 0.61, fr120: 0.732, hmin120: 17.9, margin240: 27.0, torque: 0.0970 },
+      { theta: 30, area: 15.47, wax160: 24.61, wcore160: 23.56, dead160: 1.98, diss60_160B: 87.46, diss120_160B: 97.41, foam60_160B: 0.43, fr120: 0.773, hmin120: 14.7, margin240: 20.9, torque: 0.1147 },
+      { theta: 35, area: 22.08, wax160: 31.97, wcore160: 32.03, dead160: 0.77, diss60_160B: 88.03, diss120_160B: 97.52, foam60_160B: 0.53, fr120: 0.865, hmin120: 10.3, margin240: 17.0, torque: 0.1316 },
+      { theta: 40, area: 30.54, wax160: 38.40, wcore160: 38.63, dead160: 0.30, diss60_160B: 88.59, diss120_160B: 97.68, foam60_160B: 0.61, fr120: 1.047, hmin120: 5.4,  margin240: 12.1, torque: 0.1475 },
+      { theta: 45, area: 41.42, wax160: 43.15, wcore160: 41.64, dead160: 0.17, diss60_160B: 88.55, diss120_160B: 97.69, foam60_160B: 0.63, fr120: 1.465, hmin120: 0.0,  margin240: 6.1,  torque: 0.1623 },
+      { theta: 50, area: 55.57, wax160: 45.98, wcore160: 48.13, dead160: 0.00, diss60_160B: 88.37, diss120_160B: 97.69, foam60_160B: 0.65, fr120: 2.366, hmin120: 0.0,  margin240: -0.8, torque: 0.1758 }
+    ];
+
+    // Exact exported thermal_60s & thermal_120s numbers from data/simulation_diagnostics.json (160 mL ONLY; no unexported wall estimates!)
+    const THERMAL_DATA = {
+      ppsu_ptc:      { t60: 43.17, t120: 43.37, tw60: null,  tw120: null,  note: "160 mL 零维双节点模型预测：开启 240W 热风比例控制下模拟核心奶温为 43.17 °C (60s) 与 43.37 °C (120s)。" },
+      ppsu_unheated: { t60: 42.61, t120: 42.19, tw60: null,  tw120: null,  note: "160 mL 零维双节点模型预测：无加热条件下受 20 °C 干粉显热吸收与对流散热影响，120 s 模拟奶芯温度较初温低 2.81 °C。" },
+      glass_ptc:     { t60: 41.82, t120: 42.36, tw60: 42.63, tw120: 43.75, note: "160 mL 零维双节点模型预测：145 g 玻璃瓶（设初壁温 27.0 °C）在 60s/120s 时模拟外壁温度 (42.63/43.75 °C) 高于模拟奶芯温度 (41.82/42.36 °C) +0.81 至 +1.39 °C。" },
+      glass_unheated:{ t60: 41.17, t120: 40.68, tw60: null,  tw120: null,  note: "160 mL 零维双节点模型预测：145 g 低温玻璃瓶无加热条件下，120 s 模拟奶芯温度降至 40.68 °C（较初温低 4.32 °C）。" }
+    };
+
+    function populateTable() {
+      const tbody = document.getElementById("full-table-body");
+      tbody.innerHTML = BENCH_DATA.map(r => {
+        const isYkj = r.code === "YKJ025_30deg_Bidir";
+        return `<tr class="${isYkj ? 'row-ykj' : ''}">
+          <th>${r.label}</th>
+          <td data-label="液量 (mL)">${r.vol}</td>
+          <td data-label="奶粉动力学原型">${r.fname}</td>
+          <td data-label="60s 模拟未溶 (g)">${r.res60.toFixed(3)}</td>
+          <td data-label="60s 模拟溶解率">${r.diss60.toFixed(2)}%</td>
+          <td data-label="120s 模拟溶解率">${r.diss120.toFixed(2)}%</td>
+          <td data-label="模型 t95 (s)">${r.t95}</td>
+          <td data-label="60s 模拟均匀度">${r.unif60.toFixed(2)}%</td>
+          <td data-label="模拟峰值泡沫 (mm)">${r.foamMax.toFixed(2)}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    function updateDashboard() {
+      const formula = document.querySelector('input[name="formula"]:checked').value;
+      const vol = parseInt(document.querySelector('input[name="volume"]:checked').value, 10);
+      const dur = parseInt(document.querySelector('input[name="duration"]:checked').value, 10);
+      const thKey = document.getElementById("bottle-thermal").value;
+      const angleIdx = parseInt(document.getElementById("tilt-slider").value, 10);
+      const ag = ANGLE_LIST[angleIdx];
+      const angle = ag.theta;
+
+      document.getElementById("cond-tag").textContent =
+        `模型预测 · 同液量 ${vol} mL · ${formula === "standard" ? "Type-A 标准原型" : "Type-B 难溶原型"} · t = ${dur} s`;
+
+      const subset = BENCH_DATA.filter(d => d.vol === vol && d.f === formula);
+      const cardsEl = document.getElementById("kpi-cards");
+      cardsEl.innerHTML = subset.map(d => {
+        const diss = dur === 60 ? d.diss60 : d.diss120;
+        const res = dur === 60 ? d.res60 : d.res120;
+        const unif = dur === 60 ? d.unif60 : d.unif120;
+        const foam = dur === 60 ? d.foam60 : d.foam120;
+        const isHero = d.code === "YKJ025_30deg_Bidir";
+        const badgeHtml = d.solver === "降阶代理"
+          ? `<span class="badge badge-surrogate">降阶代理模型</span>`
+          : `<span class="badge badge-model">模型预测 (${d.solver})</span>`;
+
+        const foamPct = Math.min(100, (d.foamMax / 24.0) * 100);
+        const foamColor = d.foamMax < 1.5 ? "#117a65" : (d.foamMax < 6 ? "#d35400" : "#c0392b");
+
+        return `<div class="kpi-card ${isHero ? 'hero-kpi' : ''}">
+          <div class="kpi-regime"><span>${d.label}</span>${badgeHtml}</div>
+          <div class="metric-line"><span>${dur}s 模拟溶解率</span><span class="metric-val">${diss.toFixed(2)}% (未溶 ${res.toFixed(3)}g)</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${diss}%;background:${isHero ? '#1b4f72' : '#5dade2'};"></div></div>
+          <div class="metric-line"><span>模拟峰值泡沫厚度</span><span class="metric-val" style="color:${foamColor}">${d.foamMax.toFixed(2)} mm (${dur}s时 ${foam.toFixed(2)}mm)</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.max(3, foamPct)}%;background:${foamColor};"></div></div>
+          <div class="metric-line"><span>模拟均匀度 / 模型 t<sub>95</sub></span><span class="metric-val">${unif.toFixed(2)}% / ${d.t95}</span></div>
+        </div>`;
+      }).join("");
+
+      const ykj = subset.find(d => d.code === "YKJ025_30deg_Bidir");
+      const ctrl0 = subset.find(d => d.code === "Control_0deg_Bidir");
+      const man = subset.find(d => d.code === "Manual_Vertical_Shake");
+      const dissDiff = (dur === 60 ? ykj.diss60 : ykj.diss120) - (dur === 60 ? ctrl0.diss60 : ctrl0.diss120);
+      const foamRedPct = 100.0 * (man.foamMax - ykj.foamMax) / man.foamMax;
+
+      let rxText = `<strong>📊 同液量（${vol} mL）模型预测对比说明：</strong>在相同 <code>${vol} mL</code> 边界条件下，30° 倾斜双向模型在 <code>t = ${dur} s</code> 的预测溶解率较等转速 0° 立式双向模型高 <strong>+${dissDiff.toFixed(2)} 个百分点</strong>，预测峰值等效泡沫层厚度（${ykj.foamMax.toFixed(2)} mm）较同液量手摇降阶代理模型（${man.foamMax.toFixed(2)} mm）低 <strong>${foamRedPct.toFixed(1)}%</strong>（均为计算机模拟预测，非实测或临床效果）。`;
+      if (formula === "difficult" && dur === 60) {
+        rxText += `<br><span style="color:#9c4400;font-weight:600;">⚠️ 模型时间边界：Type-B 慢润湿原型在 60 s 时预测溶解率为 ${ykj.diss60.toFixed(2)}%（未达 95%，模型 t₉₅ = ${ykj.t95} s），在 120 s 节点预测溶解率升至 ${ykj.diss120.toFixed(2)}%。</span>`;
+      }
+      document.getElementById("rx-advice").innerHTML = rxText;
+
+      // Discrete Angle Sweep Lookup
+      document.getElementById("angle-val").textContent = `${angle}°`;
+      document.getElementById("th-inline").textContent = `${angle}°`;
+      document.getElementById("bottle-group").setAttribute("transform", `rotate(${angle}, 125, 84)`);
+      const rad = angle * Math.PI / 180;
+      const baseLevel = vol === 240 ? 68 : 88;
+      const dy = Math.tan(rad) * 44;
+      const y1 = Math.max(36, Math.min(125, baseLevel - dy));
+      const y2 = Math.max(36, Math.min(127, baseLevel + dy));
+      document.getElementById("liquid-poly").setAttribute("points", `80,${y1} 170,${y2} 170,138 80,138`);
+      document.getElementById("surf-line").setAttribute("y1", y1);
+      document.getElementById("surf-line").setAttribute("y2", y2);
+      document.getElementById("arrow-up").setAttribute("opacity", angle >= 15 ? "1" : "0.25");
+      document.getElementById("arrow-down").setAttribute("opacity", angle >= 15 ? "1" : "0.25");
+
+      const alertEl = document.getElementById("angle-alert");
+      if (angle >= 25 && angle <= 35) {
+        alertEl.className = "angle-status status-ok";
+        alertEl.innerHTML = `<strong>模型多约束权衡区间 (${angle}°)：</strong>[160mL Type-B] 60s 预测溶解率 ${ag.diss60_160B}%；[120mL 子工况] 峰值 Fr=${ag.fr120} (&lt;1)；[240mL 子工况] 距瓶颈几何余量 ${ag.margin240} mm。`;
+      } else if (angle < 25) {
+        alertEl.className = "angle-status status-warn";
+        alertEl.innerHTML = `<strong>小倾角区 (${angle}°)：</strong>[160mL] 模拟瓶芯轴向流速 ${ag.wcore160} mm/s，死区占比 ${ag.dead160}%，[160mL Type-B] 60s 预测溶解率 ${ag.diss60_160B}%。`;
+      } else {
+        alertEl.className = "angle-status status-danger";
+        alertEl.innerHTML = `<strong>大倾角几何/浅水约束越界 (${angle}°)：</strong>[120mL 子工况] 局部峰值 Fr=${ag.fr120} (&gt;1，超出亚临界平顺液面假设)，[240mL 子工况] 距瓶颈余量仅 ${ag.margin240} mm。`;
+      }
+
+      document.getElementById("th-metrics").innerHTML =
+        `• 静态椭圆液面几何扩张：<strong>+${ag.area.toFixed(2)}%</strong><br>` +
+        `• <strong>[160 mL Type-B 工况]</strong> 瓶芯轴向速度 <strong>${ag.wcore160} mm/s</strong> | 死区 <strong>${ag.dead160}%</strong> | 60s/120s 溶解率 <strong>${ag.diss60_160B}% / ${ag.diss120_160B}%</strong><br>` +
+        `• <strong>[120 mL 子工况]</strong> 浅端水深 <strong>${ag.hmin120} mm</strong> (峰值 Fr=<strong>${ag.fr120}</strong>)<br>` +
+        `• <strong>[240 mL 子工况]</strong> 距 135mm 瓶颈余量 <strong>${ag.margin240} mm</strong>`;
+
+      // Thermal lookup (strictly 160 mL only, exact values from simulation_diagnostics.json)
+      const thInfo = THERMAL_DATA[thKey];
+      const coreTemp = dur === 60 ? thInfo.t60 : thInfo.t120;
+      const wallTemp = dur === 60 ? thInfo.tw60 : thInfo.tw120;
+      const wallStr = wallTemp !== null ? ` (导出模拟外壁温度 T<sub>w</sub> = <strong>${wallTemp.toFixed(2)} °C</strong>)` : ` (该工况外壁温度未单独导出于 JSON)`;
+      const volWarn = vol === 240
+        ? `<span style="color:#9c4400;font-weight:600;">[注意：240 mL 未运行热工子模型，以下仅为 160 mL 预计算数据]</span><br>`
+        : "";
+      document.getElementById("thermal-metrics").innerHTML =
+        volWarn +
+        `• <strong>[160 mL 固定工况]</strong> ${dur}s 模拟奶芯温度 T<sub>m</sub>：<strong>${coreTemp.toFixed(2)} °C</strong>${wallStr}<br>` +
+        `• ${thInfo.note}`;
+    }
+
+    populateTable();
+    updateDashboard();
+    document.querySelectorAll('input[name="formula"], input[name="volume"], input[name="duration"], #bottle-thermal, #tilt-slider')
+      .forEach(el => el.addEventListener("input", updateDashboard));
+  </script>
+</body>
+</html>

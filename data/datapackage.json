@@ -1,0 +1,83 @@
+{
+  "profile": "tabular-data-package",
+  "name": "openmilkmix-bench",
+  "title": "OpenMilkMix-Bench: In-Silico 3D CFD & Multiphase Dissolution Numerical Simulation Dataset for Infant Formula Reconstitution",
+  "description": "Precomputed computer simulation outputs (in-silico only; idealized 60 mm smooth cylinder, T0 = 45.0 C modeling baseline, 200 rpm, 0.50 Hz, 20x20x28 staircased Cartesian finite-volume mesh; non-peer-reviewed; no clinical trials or multi-brand wet-lab gravimetric validation completed in v1.0).",
+  "version": "1.0.0",
+  "id": "https://doi.org/10.5281/zenodo.25746796",
+  "homepage": "https://github.com/oneqbaby/OpenMilkMix-Bench",
+  "created": "2026-12-29",
+  "licenses": [
+    {
+      "name": "CC-BY-4.0",
+      "title": "Creative Commons Attribution 4.0 International",
+      "path": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  ],
+  "contributors": [
+    {
+      "title": "Feeding Fluid & Thermal Engineering R&D Laboratory, Foshan Yikejian Kitchen Appliance Co., Ltd. (oneqbaby)",
+      "role": "author"
+    }
+  ],
+  "resources": [
+    {
+      "name": "comparative_regimes_summary",
+      "path": "comparative_regimes_summary.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "description": "16 full-factorial in-silico simulation runs (3 3D FVM electric swirl regimes + 1 reduced-order analytical manual-shaking surrogate x 2 fill volumes [160, 240 mL] x 2 abstract formula archetypes [Type-A standard, Type-B difficult]) evaluated over 120 s at T0 = 45.0 C (modeling baseline only, not feeding safety advice).",
+      "schema": {
+        "fields": [
+          { "name": "run_id", "type": "string", "description": "Unique in-silico simulation identifier" },
+          { "name": "regime_code", "type": "string", "description": "Kinematic mixing regime code (Manual_Vertical_Shake uses an analytical sloshing/entrainment surrogate)" },
+          { "name": "regime_label", "type": "string", "description": "Human-readable mixing mode description" },
+          { "name": "volume_mL", "type": "integer", "description": "Water fill volume (160 or 240 mL); compare metrics strictly within matched volumes" },
+          { "name": "formula_type", "type": "string", "description": "Abstract formula solubility archetype (standard Type-A or difficult Type-B)" },
+          { "name": "formula_name", "type": "string", "description": "Chinese descriptive label of abstract formula archetype" },
+          { "name": "u_horiz_rms_m_s", "type": "number", "description": "Model-predicted bulk horizontal RMS fluid velocity on 20x20x28 mesh (m/s); constant surrogate parameter 0.3860 for manual shaking" },
+          { "name": "w_axial_rms_m_s", "type": "number", "description": "Model-predicted bulk axial RMS fluid velocity on 20x20x28 mesh (m/s); constant surrogate parameter 0.5210 for manual shaking" },
+          { "name": "w_core_rms_m_s", "type": "number", "description": "Model-predicted inner-core (r < 0.45R) axial RMS fluid velocity (m/s); constant surrogate parameter 0.4950 for manual shaking" },
+          { "name": "dead_zone_pct", "type": "number", "description": "Model-predicted low-shear dead-zone volume percentage (%); constant surrogate parameter 0.85 for manual shaking" },
+          { "name": "res_g_30s", "type": "number", "description": "Model-predicted undissolved solid mass at 30 s (g)" },
+          { "name": "res_g_60s", "type": "number", "description": "Model-predicted undissolved solid mass at 60 s (g)" },
+          { "name": "res_g_120s", "type": "number", "description": "Model-predicted undissolved solid mass at 120 s (g)" },
+          { "name": "diss_pct_60s", "type": "number", "description": "Model-predicted dissolved solids percentage at 60 s (%)" },
+          { "name": "diss_pct_120s", "type": "number", "description": "Model-predicted dissolved solids percentage at 120 s (%)" },
+          { "name": "unif_60s_pct", "type": "number", "description": "Model-predicted 3D spatial concentration uniformity index at 60 s (%)" },
+          { "name": "unif_120s_pct", "type": "number", "description": "Model-predicted 3D spatial concentration uniformity index at 120 s (%)" },
+          { "name": "t95_s", "type": "number", "description": "Simulated time to reach >=95% dissolved solids (s); right-censored at cutoff 120.0 whenever diss_pct_120s < 95.0%" },
+          { "name": "foam_max_mm", "type": "number", "description": "Model-predicted peak equivalent foam-layer thickness (mm)" },
+          { "name": "foam_60s_mm", "type": "number", "description": "Model-predicted equivalent foam-layer thickness at 60 s (mm)" },
+          { "name": "foam_120s_mm", "type": "number", "description": "Model-predicted equivalent foam-layer thickness at 120 s (mm)" },
+          { "name": "mass_conservation_err_pct", "type": "number", "description": "Internal numerical parcel-to-grid solids mass conservation error (%)" }
+        ]
+      }
+    },
+    {
+      "name": "tilt_angle_parametric_sweep",
+      "path": "tilt_angle_parametric_sweep.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "description": "10-angle discrete in-silico parametric sweep (0, 10, 15, 20, 25, 30, 35, 40, 45, 50 deg) combining three separate volume sub-evaluations: 160 mL Type-B dissolution/flow, 120 mL shallow-wedge peak Froude number and minimum depth, and 240 mL bottle-neck geometric clearance."
+    },
+    {
+      "name": "time_series_160mL",
+      "path": "time_series_160mL.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "description": "1-second resolution in-silico trajectories (0-120 s) of residual solids (%), 3D concentration uniformity (%), and equivalent foam height (mm) across 4 regimes and 2 formula archetypes at 160 mL."
+    },
+    {
+      "name": "simulation_diagnostics",
+      "path": "simulation_diagnostics.json",
+      "format": "json",
+      "mediatype": "application/json",
+      "encoding": "utf-8",
+      "description": "Diagnostic outputs including 3-grid velocity sensitivity check at 30 deg / 160 mL (16x16x22, 20x20x28, 24x24x34; exhibiting non-monotonic -11.1% horizontal and -25.2% axial RMS velocity differences between 20x20x28 and 24x24x34, indicating grid independence is not yet established) and 160 mL standalone 0D two-node lumped thermal ODE outputs at 60 s and 120 s."
+    }
+  ]
+}

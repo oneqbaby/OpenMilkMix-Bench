@@ -1,0 +1,11 @@
+# macOS & OS artifacts
+.DS_Store
+._*
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+.mplconfig/

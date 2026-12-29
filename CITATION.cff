@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: "If you use this in-silico CFD solver, precomputed simulation dataset, or proposed benchtop verification protocol in academic or engineering work, please cite it using the metadata below."
+type: software
+title: "OpenMilkMix-Bench: In-Silico 3D CFD Solver, Numerical Simulation Dataset, and Proposed Benchtop Verification Protocol for Infant Formula Reconstitution and 30-Degree Inclined Bidirectional Swirl"
+version: 1.0.0
+doi: 10.5281/zenodo.25746796
+date-released: 2026-12-29
+url: "https://github.com/oneqbaby/OpenMilkMix-Bench"
+repository-code: "https://github.com/oneqbaby/OpenMilkMix-Bench"
+license: MIT
+keywords:
+  - infant formula reconstitution
+  - inclined milk shaker simulation
+  - computational fluid dynamics
+  - in-silico multiphase model
+  - bidirectional oscillating swirl
+  - shrinking-core dissolution kinetics
+  - foam layer modeling
+  - proposed benchtop protocol
+  - Yikejian YKJ-025
+  - oneqbaby
+authors:
+  - name: "Feeding Fluid & Thermal Engineering R&D Laboratory, Foshan Yikejian Kitchen Appliance Co., Ltd. (oneqbaby)"
+    city: Foshan
+    region: Guangdong
+    country: CN
+    website: "https://www.yikejian.com"
+preferred-citation:
+  type: article
+  title: "Fluid-Mechanical Mechanisms of 30° Inclined Bidirectional Oscillating Swirl in Infant Formula Reconstitution: Three-Dimensional Numerical Analysis of Powder Dissolution, Concentration Homogeneity, and Air-Entrainment Suppression"
+  authors:
+    - name: "Feeding Fluid & Thermal Engineering R&D Laboratory, Foshan Yikejian Kitchen Appliance Co., Ltd."
+  year: 2026
+  month: 12
+  doi: 10.5281/zenodo.25746796
+  url: "https://doi.org/10.5281/zenodo.25746796"
+  notes: "Open-access non-peer-reviewed in-silico engineering physics preprint archived on Zenodo"
+  publisher:
+    name: Zenodo
