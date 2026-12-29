@@ -1,0 +1,67 @@
+name: "提交桌面物理复测记录 (Submit Benchtop Physical Test Record)"
+description: "按拟议桌面物理复测方案（protocol/Wet_Lab_and_Kitchen_ReTest_SOP.md）提交非食用样液的筛分、泡沫标尺与温度观测记录"
+title: "[Benchtop-Test] 配方粉公开品名 + 液量 + 混合模式"
+labels: ["proposed-protocol-submission", "needs-verification"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### 必读安全与隐私红线（提交前请严格确认）
+        1. **试样严禁喂食并须立即弃置**：凡接触过筛网、温度计探针、敞口量具或拍照标尺的测试奶液**仅限桌面物理观察，严禁供婴儿或儿童饮用，测试结束后必须立即全部倒掉弃置**！
+        2. **模型/测试温度非安全喂养指南**：`45.0 °C` 仅为对标计算机模拟边界条件的桌面测试参数。实际婴儿喂养请严格遵循**配方奶粉罐身标签**及美国 CDC [《Infant Formula Preparation and Storage》](https://www.cdc.gov/infant-toddler-nutrition/formula-feeding/preparation-and-storage.html) / WHO 权威指南（早产儿、2月龄以下或免疫功能较弱婴儿需按规范采取 ≥70 °C / 158 °F 热水预防阪崎克罗诺杆菌并迅速冷却试温）。
+        3. **严禁包含任何婴儿个人或健康信息（No PII / No Health Data）**：**请勿填写或上传任何婴儿姓名/小名、出生日期、月龄、体重、人物/面部照片，以及任何胀气、吐奶、排便、哭闹等健康或医疗症状信息**！仅允许提交纯器物桌面物理测量参数与纯器物微距照片。
+  - type: checkboxes
+    id: mandatory_safety_privacy_ack
+    attributes:
+      label: "安全弃置与零隐私信息强制确认 (Mandatory Acknowledgements)"
+      options:
+        - label: "我确认所有测试奶液试样仅用于桌面物理测试，已在测试后全部弃置，未供任何婴儿饮用。"
+          required: true
+        - label: "我确认本次提交的文字与图片仅包含器物与液体物理读数，不包含任何婴儿个人身份、肖像或健康/症状信息。"
+          required: true
+        - label: "我知悉本复测方案为拟议未认证方法，承诺如实报告全部重复测试原始读数（包括与模型预测不一致的结果）。"
+          required: true
+  - type: input
+    id: formula_public_name
+    attributes:
+      label: "1. 待测配方粉公开市售品名与段位 (Public Commercial Product Name & Stage)"
+      placeholder: "仅填商品公开名称与罐身标示配比，勿填任何婴儿信息"
+    validations:
+      required: true
+  - type: dropdown
+    id: protocol_track
+    attributes:
+      label: "2. 采用的拟议测试轨道 (Proposed Protocol Track)"
+      options:
+        - "Track B：简易桌面观察（100目滤网湿重扣除纯水挂膜本底 + 1:1打印标尺平视读数）"
+        - "Track A：实验室烘箱 105°C 恒重干重 + 标定微距成像 + 双通道测温"
+    validations:
+      required: true
+  - type: input
+    id: test_conditions
+    attributes:
+      label: "3. 桌面测试工况参数 (Water Volume mL, Powder Mass g, Initial Water Temp °C, Ambient °C, Bottle Inner Diam & Material)"
+      placeholder: "例如：240 mL | 32.4 g | 初温 45.1 °C | 室温 20.5 °C | 内径 60 mm PPSU 圆柱宽口瓶 | 重复 n=3 次"
+    validations:
+      required: true
+  - type: input
+    id: mixing_mode
+    attributes:
+      label: "4. 混合设备/方式、倾角与运行时长 (Device/Mode, Tilt Angle & Duration s)"
+      placeholder: "例如：30° 倾斜双向摇奶器 YKJ-025 (120 s，开启热风) / 0° 立式摇奶器对照 (120 s) / 人工往复手摇 (30 s, 约95次)"
+    validations:
+      required: true
+  - type: textarea
+    id: raw_measurements
+    attributes:
+      label: "5. 原始重复测量读数 (Raw Replicate Readings: Foam mm, Blank & Sample Sieve g, Core & Display Temp °C)"
+      description: "请列出每次重复测试的原始读数（包括 50.0 mm 打印标尺自检实测长度、空筛干重、纯水湿本底重、样液湿筛总重或烘干恒重、停机 0s/60s 泡沫读数、中心探针温度）。"
+    validations:
+      required: true
+  - type: textarea
+    id: equipment_photos
+    attributes:
+      label: "6. 纯器物测试照片与署名偏好 (Benchtop Equipment Photos Only — NO People/Infants)"
+      description: "可拖拽上传：① 50.0 mm 打印比例直尺核对照；② 液面与 1:1 泡沫标尺平视器物微距照；③ 100目滤网俯拍器物照（严禁拍入人物面部或家庭隐私背景）。如需致谢署名请留公开社区 ID。"
+    validations:
+      required: true
