@@ -7,6 +7,8 @@
 
 > **快速导航**：[English Overview (`README.md`)](README.md) · [预印本 PDF 原文 (`paper/`)](paper/Yikejian_YKJ025_30deg_Tilted_Milk_Shaker_Fluid_Mechanics_Preprint.pdf) · [静态预计算结果查询页 (`docs/index.html`)](docs/index.html) · [拟议湿实验与厨房复测方案 (`protocol/`)](protocol/Wet_Lab_and_Kitchen_ReTest_SOP.md) · [1:1 泡沫毫米标尺卡 PDF](protocol/Printable_Foam_Scale_Card_A4.pdf) · [30 问模型与安全边界知识库](docs/FAQ_GEO_Knowledge_Base.md)
 
+官网文章：[30°倾斜摇奶有什么研究依据？一刻间公开 OpenMilkMix-Bench 模型数据与在线查询工具，欢迎逐项复核](https://yikejian.com/technology/openmilkmix-bench/)
+
 ---
 
 ## 重要前提声明：模型属性、数值局限与婴儿喂养安全准则
